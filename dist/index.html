@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MORPH — Spatial Lab</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg width="40" height="34" viewBox="0 0 40 34">
+          <path fill="#bca5ff" d="M0 29 12 4h7L7 29zm11 0L23 4h7L18 29z" />
+          <path fill="#9064ff" d="M23 4h7l10 25h-8z" /></svg
+        >MORPH</strong
+      >
+      <nav></nav>
+      <button id="scan" class="primary"></button>
+    </header>
+    <main>
+      <canvas aria-label="Rotatable desk fan model" tabindex="0"></canvas>
+      <section id="intro">
+        <small><i></i> MODEL 01 &nbsp; / &nbsp; MECHANICAL</small>
+        <h1>Electric Fan</h1>
+        <p>Brushless DC motor</p>
+        <button id="guide"></button>
+      </section>
+      <aside></aside>
+      <div id="tools"></div>
+      <div id="panel" hidden></div>
+      <div id="hint"></div>
+      <footer>
+        <button id="power"></button>
+        <div id="rail">
+          <label for="explode">Assembly</label><output>0%</output
+          ><input
+            aria-label="Disassembly"
+            id="explode"
+            type="range"
+            value="0"
+          />
+        </div>
+        <button id="split" class="primary"></button>
+      </footer>
+    </main>
+    <dialog></dialog>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
