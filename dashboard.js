@@ -1,3 +1,5 @@
+import { createTour } from "./tour";
+import { profile, note } from "./personal";
 import {
   createElement,
   House,
@@ -38,7 +40,7 @@ brand.onkeydown = (e) => {
 const links = document.createElement("div");
 links.id = "links";
 fanNav.after(links);
-let data = { done: [], saved: [] };
+let data = { done: [], saved: [], sessions: {}, notes: {} };
 try {
   Object.assign(data, JSON.parse(localStorage.getItem("morph2")));
 } catch {}
@@ -210,9 +212,13 @@ function dashboard(progress) {
     (progress
       ? '<div class="progress"><small>ON THIS DEVICE</small><h1>My progress</h1><p>' +
         data.done.length +
-        " of 8 challenges completed · " +
+        " of " +
+        labs.length +
+        " challenges completed · " +
         data.saved.length +
-        ' saved labs</p><progress max="8" value="' +
+        ' saved labs</p><progress max="' +
+        labs.length +
+        '" value="' +
         data.done.length +
         '"></progress></div>'
       : '<div id="feature"></div>') +
@@ -222,6 +228,7 @@ function dashboard(progress) {
     ic(Search) +
     '<input type="search" id="query" placeholder="Search labs or topics" aria-label="Search labs"></label></div><div id="filters"></div><div id="cards"></div></div>';
   if (!progress) hero();
+  profile(data, save, progress);
   $("#filters").innerHTML = (progress ? ["Completed", "Saved", "All"] : catalog)
     .map(
       (g) => '<button aria-pressed="' + (group === g) + '">' + g + "</button>",
@@ -310,7 +317,22 @@ function experiment(i) {
     osc,
     vol,
     ac;
+  note(i, data, save);
+  const guide = createTour({
+    id: i,
+    data,
+    save,
+    cv,
+    inputs,
+    reduced,
+    change(start, silence) {
+      if (start) playing = true;
+      if (silence) stopSound();
+      update();
+    },
+  });
   function update() {
+    inputs.forEach((el, j) => el.setAttribute("aria-label", [p, q][j][0]));
     a = Number(inputs[0].value);
     b = Number(inputs[1].value);
     let [val, unit, f] = calc(a, b);
@@ -331,7 +353,7 @@ function experiment(i) {
       osc.frequency.value = i === 2 ? a : val;
       vol.gain.value = i === 2 ? b * 0.00045 : 0.035;
     }
-    paint(cv, i, time, a, b, true);
+    if (!guide.render(time, 0, playing)) paint(cv, i, time, a, b, true);
   }
   if ($("#tone")) {
     $("#tone").onclick = () => {
@@ -366,6 +388,7 @@ function experiment(i) {
   $("#reset").onclick = () => {
     inputs.forEach((el, j) => (el.value = [p, q][j][3]));
     time = 0;
+    guide.reset();
     stopSound();
     update();
   };
@@ -376,7 +399,7 @@ function experiment(i) {
       complete(i);
       $(".quiz p").innerHTML =
         'Correct! Challenge completed. &nbsp; <a href="#lab-' +
-        ((i + 1) % 8) +
+        ((i + 1) % labs.length) +
         '">Next lab →</a>';
     } else
       $(".quiz p").textContent =
@@ -384,34 +407,50 @@ function experiment(i) {
   };
   function frame(now) {
     if (!home.contains(cv)) return;
-    if (playing && now - previous > 32) {
-      time += Math.min(0.08, (now - previous) / 1000);
-      paint(cv, i, time, a, b, true);
+    if ((playing || guide.moving) && now - previous > 32) {
+      let dt = Math.min(0.08, (now - previous) / 1000);
+      if (playing) time += dt * guide.rate;
+      if (!guide.render(time, dt, playing)) paint(cv, i, time, a, b, true);
       previous = now;
     }
     timer = requestAnimationFrame(frame);
   }
-  update();
+  guide.start();
   timer = requestAnimationFrame(frame);
 }
-export function init(reset) {
+export function fanSession(fields = {}) {
+  let record = (data.sessions[0] ??= {});
+  Object.assign(record, fields);
+  save();
+  return record;
+}
+export function init(reset, resume) {
   function route() {
     stopSound();
     cancelAnimationFrame(timer);
     window.speechSynthesis?.cancel();
     const hash = location.hash,
-      idx = /^#lab-[0-7]$/.test(hash) ? Number(hash.at(-1)) : -1;
+      idx =
+        /^#lab-\d+$/.test(hash) && labs[Number(hash.slice(5))]
+          ? Number(hash.slice(5))
+          : -1;
+    $("#fanNotes")?.remove();
+    if (idx >= 0) {
+      data.lastLab = idx;
+      save();
+    }
     let isFan = idx === 0;
     if (!fan.hidden) reset();
     fan.hidden = fanNav.hidden = !isFan;
     links.hidden = home.hidden = isFan;
     home.innerHTML = "";
     if (isFan) {
+      note(0, data, save);
       window.dispatchEvent(new Event("resize"));
       if (window.scanTour) {
         window.scanTour();
         window.scanTour = null;
-      }
+      } else resume(fanSession());
     } else {
       links.innerHTML =
         '<a href="#home" class="' +

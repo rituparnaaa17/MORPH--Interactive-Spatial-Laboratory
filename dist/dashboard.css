@@ -531,3 +531,222 @@ details p,
     animation: none !important;
   }
 }
+#personal,
+#personal > div,
+#personal form,
+#modes,
+#assembly,
+#assembly button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#personal {
+  margin: 20px 0;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  background: linear-gradient(100deg, #1b182c, #10101a);
+  padding: 12px 22px;
+  border: 1px solid #ffffff14;
+  border-radius: 15px;
+}
+#personal strong {
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.4px;
+  overflow-wrap: anywhere;
+}
+#personal a,
+.notes a {
+  color: #cbb6ff;
+  font-weight: 500;
+}
+#personal button {
+  padding: 6px 9px;
+  font-size: 13px;
+  border: 1px solid #ffffff21;
+}
+#personal input,
+.notes textarea {
+  background: #090912;
+  border: 1px solid #b698ff44;
+  border-radius: 9px;
+  color: white;
+  font: 15px s;
+  padding: 12px;
+  max-width: 100%;
+}
+.notes {
+  padding: 19px 23px;
+  background: #14141e;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  margin: 20px 0;
+}
+.notes textarea {
+  margin: 14px 0;
+  width: 100%;
+  resize: vertical;
+}
+.notes p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.notes summary {
+  color: #cebaff;
+}
+#fanNotes {
+  margin: 20px auto;
+  max-width: 90%;
+}
+#modes {
+  grid-column: 1/-1;
+  padding: 4px;
+  border: 1px solid #ffffff1a;
+  background: #12111e;
+  width: fit-content;
+  border-radius: 14px;
+}
+#modes [aria-pressed="true"],
+#stops [aria-pressed="true"] {
+  color: var(--hue);
+  background: color-mix(in srgb, var(--hue) 13%, transparent);
+}
+#lesson {
+  gap: 16px;
+}
+#studio {
+  display: block;
+  align-self: start;
+  padding: 24px;
+}
+#studio h1 {
+  font-size: clamp(30px, 3vw, 48px);
+}
+#studio canvas {
+  pointer-events: auto;
+  cursor: pointer;
+  display: block;
+  max-height: none;
+  aspect-ratio: 1.6;
+}
+#studio .bar {
+  padding-top: 15px;
+  border-top: 1px solid #ffffff12;
+}
+#assembly {
+  margin: 10px 0 15px;
+}
+#assembly button {
+  padding: 7px 9px;
+  flex-shrink: 0;
+  color: var(--hue);
+}
+#assembly input {
+  accent-color: var(--hue);
+  min-width: 0;
+  flex: 1;
+}
+#assembly output {
+  min-width: 45px;
+  text-align: right;
+  color: var(--hue);
+}
+#learn {
+  padding: 26px;
+}
+#script {
+  min-height: 96px;
+  color: #cdcadd;
+}
+#stops {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 20px;
+}
+#stops button {
+  justify-content: flex-start;
+  background: #ffffff05;
+  border: 1px solid #ffffff12;
+  padding: 13px;
+  color: #e4e1ef;
+  text-align: left;
+}
+#stops span {
+  font: 12px m;
+  color: var(--hue);
+}
+#stops svg {
+  margin-left: auto;
+}
+#learn .bar {
+  margin-top: 12px;
+}
+#learn .primary {
+  background: var(--hue);
+  color: #100f1b;
+}
+#listen,
+#auto {
+  font-size: 13px;
+  color: #c8c4de;
+  padding: 8px 12px;
+}
+#try {
+  padding-top: 20px;
+  border-top: 1px solid #ffffff20;
+  margin-top: 16px;
+}
+#try .bar {
+  margin: 12px 0;
+}
+#try p {
+  margin-bottom: 0;
+}
+#stops button:hover,
+#stops [aria-pressed="true"] {
+  border-color: var(--hue);
+  background: color-mix(in srgb, var(--hue) 10%, transparent);
+}
+@media (max-width: 800px) {
+  #studio,
+  #learn {
+    padding: 16px;
+  }
+  #script {
+    min-height: 0;
+  }
+  #personal {
+    padding: 13px;
+  }
+  #personal input {
+    width: 165px;
+  }
+  #modes {
+    width: 100%;
+    gap: 2px;
+  }
+  #modes button {
+    flex: 1;
+    white-space: nowrap;
+    font-size: 13px;
+    padding: 10px 4px;
+  }
+  #assembly {
+    gap: 3px;
+  }
+  #assembly button {
+    font-size: 12px;
+  }
+  #stops {
+    grid-template-columns: 1fr 1fr;
+  }
+  #stops button {
+    padding: 9px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  #stops svg {
+    display: none;
+  }
+}

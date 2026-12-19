@@ -1,4 +1,4 @@
-import { init, complete } from "./dashboard";
+import { init, complete, fanSession } from "./dashboard";
 window.addEventListener("error", (e) =>
   console.error(e.message, e.error?.stack),
 );
@@ -304,6 +304,7 @@ function base(m, visible = true) {
   refresh();
 }
 function openMode(m) {
+  if (!m) fanSession({ view: "model" });
   if (m === 1) return experiment();
   if (m === 2) return challenge(0);
   base(0, false);
@@ -331,6 +332,7 @@ function explain(title, desc, next, label, prev) {
   refresh();
 }
 function lesson(i) {
+  fanSession({ view: "part", step: i });
   base(0);
   s.focus = i;
   s.running = true;
@@ -346,6 +348,7 @@ function lesson(i) {
   );
 }
 function tour(i) {
+  fanSession({ view: "tour", step: i });
   base(0);
   s.pins = false;
   s.running = i > 0;
@@ -377,6 +380,9 @@ function tour(i) {
 }
 function experiment() {
   base(1);
+  const st = fanSession({ view: "experiment" });
+  s.drive = st.drive ?? s.drive;
+  s.friction = st.friction ?? s.friction;
   s.running = s.flow = true;
   s.pins = false;
   s.yaw = 0.82;
@@ -409,6 +415,7 @@ function experiment() {
   for (let k of ["drive", "friction"])
     $("#" + k).oninput = (e) => {
       s[k] = +e.target.value;
+      fanSession({ [k]: s[k] });
       $("#" + k + "Value").textContent = s[k] + "%";
       s.running = true;
       refresh();
@@ -460,7 +467,7 @@ function challenge(i) {
     '</div><p id="feedback" aria-live="polite"></p>';
   refresh();
 }
-openMode(0);
+base(0, false);
 requestAnimationFrame(tick);
 let stream,
   attempt = 0;
@@ -608,4 +615,11 @@ ask.onclick = () => {
   );
   dialog.showModal();
 };
-init(() => openMode(0));
+init(
+  () => base(0, false),
+  ({ view, step }) => {
+    if (view === "tour") tour(step);
+    if (view === "part") lesson(step);
+    if (view === "experiment") experiment();
+  },
+);

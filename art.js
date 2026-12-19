@@ -1,3 +1,4 @@
+import { layers } from "./layers";
 import { draw } from "./render";
 const pi = Math.PI,
   tau = 2 * pi;
@@ -48,6 +49,7 @@ export function paint(cv, id, t, a, b, live = false) {
     w = cv.width,
     h = cv.height;
   if (!w || !h) return;
+  if (id >= 8) return layers(cv, id, t, 0, -1, a, b, false);
   if (id === 0) {
     draw(c, w, h, {
       yaw: 0.42 + Math.sin(t * 0.55) * 0.13,
